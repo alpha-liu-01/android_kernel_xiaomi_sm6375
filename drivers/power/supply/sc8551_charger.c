@@ -1561,7 +1561,7 @@ static int sc8551_charger_get_property(struct power_supply *psy,
 	struct sc8551 *sc = power_supply_get_drvdata(psy);
 	int result;
 	int ret;
-	sc_info(">>>>>psp = %d\n", psp);
+	pr_debug(">>>>>psp = %d\n", psp);
 	switch (psp) {
 	case POWER_SUPPLY_PROP_PRESENT:
 		val->intval = sc->usb_present;

@@ -1452,7 +1452,7 @@ static int fg_get_property(struct power_supply *psy, enum power_supply_property 
 		if( sm->batt_soc >= FG_RECHARGE_CAPACITY && bq->vbus_good_status && ((bq->charger_status == 3)||(bq_recharge_flag == 1))) {
 			val->intval = 100;
 		}
-		pr_err("sm->batt_soc:%d,bq->vbus_good_status:%d,bq->charger_status:%d,bq_recharge_flag:%d\n",sm->batt_soc,bq->vbus_good_status,bq->charger_status,bq_recharge_flag);
+		pr_debug("sm->batt_soc:%d,bq->vbus_good_status:%d,bq->charger_status:%d,bq_recharge_flag:%d\n",sm->batt_soc,bq->vbus_good_status,bq->charger_status,bq_recharge_flag);
 	
 		if(sm->batt_soc < FG_RECHARGE_CAPACITY || sm->batt_soc > FG_RECHARGE_CAPACITY_limit) {
 			bq_recharge_flag = 0;
@@ -2066,7 +2066,7 @@ static int fg_recharge(struct sm_fg_chip *sm) {
 		msleep(100);
 		bq25890_charger_start_charge(bq);
 	}
-	pr_err("bq->charger_status:%d,sm->batt_soc:%d,bq->vbus_good_status:%d,sm->batt_temp:%d,bq->charger_val:%d\n",bq->charger_status,sm->batt_soc,bq->vbus_good_status,sm->batt_temp,bq->charger_val);
+	pr_debug("bq->charger_status:%d,sm->batt_soc:%d,bq->vbus_good_status:%d,sm->batt_temp:%d,bq->charger_val:%d\n",bq->charger_status,sm->batt_soc,bq->vbus_good_status,sm->batt_temp,bq->charger_val);
 	return 0;
 }
 #endif

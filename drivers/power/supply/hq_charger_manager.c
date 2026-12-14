@@ -305,7 +305,7 @@ static int get_usb_charger_type(struct batt_chg *chg, int *type)
 			*type = charger_type[i].adap_type;
 			chg->real_type = *type;
 			mutex_unlock(&chg->charger_type_mtx);
-			pr_info("usb_type %d, charger_type %d", usb_type, chg->real_type);
+			pr_debug("usb_type %d, charger_type %d", usb_type, chg->real_type);
 			return 0;
 		}
 		i++;
@@ -317,7 +317,7 @@ static int get_usb_charger_type(struct batt_chg *chg, int *type)
 	}
 
 	mutex_unlock(&chg->charger_type_mtx);
-	pr_info("usb_type %d, charger_type %d", usb_type, chg->real_type);
+	pr_debug("usb_type %d, charger_type %d", usb_type, chg->real_type);
 	return ret;
 }
 /*+++++++++++++++++++++ end +++++++++++++++++++++*/
@@ -392,8 +392,8 @@ static int batt_psy_get_prop(struct power_supply *psy,
 		rc = batt_get_battery_volt_uV(chg, &pval->intval);
 		break;
 	case POWER_SUPPLY_PROP_CURRENT_NOW:
+		/* The fuel gauge reports µA, as the power_supply ABI wants */
 		rc = batt_get_battery_current_uA(chg, &pval->intval);
-		pval->intval = pval->intval/1000;
 		break;
 	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
 		rc = batt_get_battery_constant_current(chg, &pval->intval);
@@ -409,7 +409,9 @@ static int batt_psy_get_prop(struct power_supply *psy,
 			pval->intval = POWER_SUPPLY_TECHNOLOGY_LIPO;
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_COUNTER:
+		/* The fuel gauge reports mAh; the ABI wants µAh */
 		rc = batt_get_charge_counter(chg, &pval->intval);
+		pval->intval *= 1000;
 		break;
 	case POWER_SUPPLY_PROP_CYCLE_COUNT:
 		rc = batt_get_battery_cycle_count(chg, &pval->intval);
@@ -421,10 +423,22 @@ static int batt_psy_get_prop(struct power_supply *psy,
 		rc = batt_get_battery_full_design(chg, &pval->intval);
 		break;
 	default:
-		pr_err("batt power supply prop %d not supported\n", psp);
-		rc = -EINVAL;
+		/*
+		 * Listed in batt_psy_props but not handled. -ENODATA makes the
+		 * power_supply core skip the property; -EINVAL aborted every
+		 * uevent of this supply, so userspace never saw it change.
+		 */
+		pr_debug("batt power supply prop %d not supported\n", psp);
+		rc = -ENODATA;
 		break;
 	}
+	/*
+	 * Likewise for a property the fuel gauge or a charger chip cannot
+	 * give (sm5602 has no constant_charge_current, for one): one
+	 * failing property must not abort the whole uevent.
+	 */
+	if (rc < 0)
+		rc = -ENODATA;
 	return rc;
 }
 
@@ -974,7 +988,7 @@ static void batt_chg_main(struct work_struct *work)
 	rc = batt_get_battery_temp(chg,&chg->battery_temp);
 	rc = batt_get_battery_capacity(chg,&chg->ui_soc);
 	rc = batt_get_batt_verify_state(chg);
-	pr_err("real_type %d, temp %d, soc %d, batt_id %d, batt_auth %d\n",
+	pr_debug("real_type %d, temp %d, soc %d, batt_id %d, batt_auth %d\n",
 		chg->real_type, chg->battery_temp, chg->ui_soc, chg->batt_id, chg->batt_auth);
 
 	judge_shutdown_delay(chg);

@@ -1326,7 +1326,7 @@ static int usbpd_psy_notifier_cb(struct notifier_block *nb,
     struct power_supply *psy = data;
     unsigned long flags;
 
-	pr_err("[SC manager] >>>enter usbpd_psy_notifier_cb psy = %s,event = %d\n",psy->desc->name,event);
+	pr_debug("[SC manager] >>>enter usbpd_psy_notifier_cb psy = %s,event = %d\n",psy->desc->name,event);
     if (event != PSY_EVENT_PROP_CHANGED)
         return NOTIFY_OK;
 

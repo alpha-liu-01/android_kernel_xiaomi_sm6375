@@ -667,7 +667,7 @@ static int bq25890_power_supply_get_property(struct power_supply *psy,
 
 		bq->old_online = online;
 
-		pr_info("old_online = %d, online = %d, state.chrg_status = %d, status = %d, is_pps_on = %d\n", bq->old_online, online, state.chrg_status, val->intval, is_pps_on);
+		pr_debug("old_online = %d, online = %d, state.chrg_status = %d, status = %d, is_pps_on = %d\n", bq->old_online, online, state.chrg_status, val->intval, is_pps_on);
 
 		break;
 
@@ -1366,7 +1366,7 @@ static int bq25890_usb_get_property(struct power_supply *psy,
 	switch (psp) {
 	case POWER_SUPPLY_PROP_ONLINE:
 		val->intval = get_usb_onlie_state();
-		pr_info("usb online = %d\n",val->intval);
+		pr_debug("usb online = %d\n",val->intval);
 		break;
 	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
 		break;
@@ -1410,7 +1410,7 @@ static int bq25890_usb_get_property(struct power_supply *psy,
 				val->intval = POWER_SUPPLY_USB_TYPE_UNKNOWN;
 				break;
 		}
-		pr_info("Get usb type %d,vbus_state=%x\n", val->intval, state.vbus_status);
+		pr_debug("Get usb type %d,vbus_state=%x\n", val->intval, state.vbus_status);
 		break;
 	case POWER_SUPPLY_PROP_QUICK_CHARGE_TYPE:
 		val->intval = get_quick_charge_type(bq);
@@ -2063,7 +2063,7 @@ static ssize_t real_type_show(struct class *c,
 
 	real_type = get_usb_real_type(bq);
 	val = real_type - 3;
-	pr_info("real type = %s\n", get_usb_type_name(val));
+	pr_debug("real type = %s\n", get_usb_type_name(val));
 	return scnprintf(buf, PAGE_SIZE, "%s\n", get_usb_type_name(val));
 }
 static CLASS_ATTR_RO(real_type);
@@ -2114,7 +2114,7 @@ static ssize_t dev_real_type_show(struct device *dev,
 	int val,real_type;
 	real_type = get_usb_real_type(g_bq);
 	val = real_type - 3;
-	pr_info("real type = %s\n", get_usb_type_name(val));
+	pr_debug("real type = %s\n", get_usb_type_name(val));
 	return scnprintf(buf, PAGE_SIZE, "%s\n", get_usb_type_name(val));
 }
 static DEVICE_ATTR(real_type, 0664, dev_real_type_show, NULL);
